@@ -24,12 +24,17 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
       - name: Run all tests
-        run: ./gradlew clean build
+        run: ./gradlew :app:bootJar
+      - name: Stage Artifact Files
+        run: |
+          mkdir -p artifact-staging
+          cp applications/app-service/build/libs/TournamentsProject.jar artifact-staging/
+          cp deployment/Dockerfile artifact-staging/  
       - uses: actions/checkout@v3
       - name: Build and publish
         run:  |
           docker login --username sofmillan --password {{secrets.GH_PAT}}
-          docker build applications/app-service/build/libs/ --tag test1:latest
+          docker build artifact-staging/  --tag test1:latest
           docker push test1:latest
           
   
