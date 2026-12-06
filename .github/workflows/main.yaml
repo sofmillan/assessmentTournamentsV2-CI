@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v3
       - name: Build and publish
         run:  |
-          docker login --username sofmillan --password {{secrets.GH_PAT}}
+          docker login --username sofmillan --password ${{ secrets.GH_PAT }} ghcr.io
           docker build artifact-staging/  --tag test1:latest
           docker push test1:latest
           
