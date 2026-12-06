@@ -33,5 +33,5 @@ jobs:
       - name: Build and publish
         run:  |
           docker login --username sofmillan --password ${{ secrets.GH_PAT }} ghcr.io
-          docker build -t ghcr.io/sofmillan/test1:latest artifact-staging/
-          docker push ghcr.io/sofmillan/test1:latest
+          docker build -t ghcr.io/sofmillan/tournamentsCI:latest artifact-staging/
+          docker push ghcr.io/sofmillan/tournamentsCI:latest
