@@ -29,11 +29,11 @@ pipeline {
         stage('Deploy Stack') {
             steps {
                 withCredentials([
-                    string(credentialsId: 'mysql-user', variable: 'MYSQL_USER'),
-                    string(credentialsId: 'mysql-password', variable: 'MYSQL_PASSWORD'),
-                    string(credentialsId: 'mysql-root-password', variable: 'MYSQL_ROOT_PASSWORD'),
-                    string(credentialsId: 'mysql-database', variable: 'MYSQL_DATABASE'),
-                    string(credentialsId: 'mysql-url', variable: 'MYSQL_URL')
+                    string(credentialsId: 'MYSQL_USER', variable: 'MYSQL_USER'),
+                    string(credentialsId: 'MYSQL_PASSWORD', variable: 'MYSQL_PASSWORD'),
+                    string(credentialsId: 'MYSQL_ROOT_PASSWORD', variable: 'MYSQL_ROOT_PASSWORD'),
+                    string(credentialsId: 'MYSQL_DATABASE', variable: 'MYSQL_DATABASE'),
+                    string(credentialsId: 'MYSQL_URL', variable: 'MYSQL_URL')
                 ]) {
             sh '''
                 docker compose down -v --remove-orphans || true
