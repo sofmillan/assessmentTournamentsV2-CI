@@ -26,12 +26,22 @@ pipeline {
             }
         }
 
-        stage('Start compose') {
+        stage('Deploy Stack') {
             steps {
-                sh 'docker compose down -v'
-                sh 'docker compose up -d --build'
+                withCredentials([
+                    string(credentialsId: 'mysql-user', variable: 'MYSQL_USER'),
+                    string(credentialsId: 'mysql-password', variable: 'MYSQL_PASSWORD'),
+                    string(credentialsId: 'mysql-root-password', variable: 'MYSQL_ROOT_PASSWORD'),
+                    string(credentialsId: 'mysql-database', variable: 'MYSQL_DATABASE'),
+                    string(credentialsId: 'mysql-url', variable: 'MYSQL_URL')
+                ]) {
+            sh '''
+                docker compose down -v --remove-orphans || true
+                docker compose up -d --build
+            '''
             }
         }
+    }
 
         stage('Check containers') {
             steps {
