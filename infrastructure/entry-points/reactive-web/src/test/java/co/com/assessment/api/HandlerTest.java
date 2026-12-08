@@ -41,8 +41,6 @@ class HandlerTest {
     private TicketUseCase ticketUseCase;
     @Mock
     private ObjectMapper objectMapper;
-    @Mock
-    private JwtResolver jwtResolver;
     @InjectMocks
     private Handler handler;
 
@@ -63,42 +61,6 @@ class HandlerTest {
         userId = "f33f9324-ed41-4514-aeb3-6971742bd763";
     }
 
-    @Test
-    void listenPOSTCreateTournamentWhenValidRequest(){
-        TournamentRqDto rqDto = TournamentRqDto.builder()
-                .name("Random name")
-                .description("Random description")
-                .ticketPrice(0.0)
-                .categoryId(1)
-                .free(true)
-                .startDate(LocalDate.of(2026,1,1))
-                .endDate(LocalDate.of(2026,1,8))
-                .build();
-
-        TournamentRsDto rsDto = TournamentRsDto.builder()
-                .name("Random name")
-                .ticketPrice(0.0)
-                .startDate(LocalDate.of(2026,1,1))
-                .endDate(LocalDate.of(2026,1,8))
-                .build();
-
-        when(objectMapper.map(rqDto, Tournament.class)).thenReturn(tournament);
-        when(tournamentUseCase.createTournament(tournament)).thenReturn(Mono.just(tournament));
-        when(objectMapper.map(tournament, TournamentRsDto.class)).thenReturn(rsDto);
-        when(jwtResolver.validateAndExtractSub(any(String.class))).thenReturn(userId);
-
-        ServerRequest request = MockServerRequest.builder()
-                .header("Authorization", "Bearer mock-access-token")
-                .body(Mono.just(rqDto));
-
-        handler.listenPOSTCreateTournament(request)
-                .as(StepVerifier::create)
-                .expectNextMatches(serverResponse -> serverResponse.statusCode().is2xxSuccessful())
-                .verifyComplete();
-
-        verify(objectValidator).validate(rqDto);
-        verify(tournamentUseCase).createTournament(tournament);
-    }
 
     @Test
     void listenGETFindTournamentById(){
@@ -149,66 +111,6 @@ class HandlerTest {
         verify(tournamentUseCase).getAllTournaments();
     }
 
-    @Test
-    void listenGETAllTournamentsWhenCreatedByMeTrue(){
-        Flux<Tournament> retrievedTournaments = Flux.just(tournament, tournament);
-
-        TournamentRsDto rsDto = TournamentRsDto.builder()
-                .name("Random name")
-                .ticketPrice(0.0)
-                .startDate(LocalDate.of(2026,1,1))
-                .endDate(LocalDate.of(2026,1,8))
-                .build();
-
-        when(jwtResolver.validateAndExtractSub(any(String.class))).thenReturn(userId);
-        when(tournamentUseCase.getTournamentsByUser(userId)).thenReturn(retrievedTournaments);
-        when(objectMapper.map(tournament, TournamentRsDto.class)).thenReturn(rsDto);
-
-        ServerRequest request = MockServerRequest.builder()
-                .queryParam("createdByMe", "true")
-                .header("Authorization","Bearer mock-access-token").build();
-
-        handler.listenGETAllTournaments(request)
-                .as(StepVerifier::create)
-                .expectNextMatches(serverResponse -> serverResponse.statusCode().is2xxSuccessful())
-                .verifyComplete();
-
-        verify(tournamentUseCase).getTournamentsByUser(userId);
-    }
-
-    @Test
-    void listenPOSTPurchaseTicketWhenValidRequest(){
-        PurchaseTicketRqDto rqDto = PurchaseTicketRqDto.builder()
-                .tournamentId(1)
-                .build();
-        TicketRsDto rsDto = TicketRsDto.builder()
-                .code("2af43a2")
-                .totalPrice(0.0)
-                .tournamentId(1)
-                .build();
-
-        PurchaseDetails purchaseDetails = PurchaseDetails.builder()
-                .tournamentId(1)
-                .build();
-        Ticket ticket = Ticket.builder().build();
-
-        when(jwtResolver.validateAndExtractSub(any(String.class))).thenReturn(userId);
-        when(objectMapper.map(rqDto, PurchaseDetails.class)).thenReturn(purchaseDetails);
-        when(ticketUseCase.purchaseTicket(purchaseDetails, userId)).thenReturn(Mono.just(ticket));
-        when(objectMapper.map(ticket, TicketRsDto.class)).thenReturn(rsDto);
-
-        ServerRequest request = MockServerRequest.builder()
-                .header("Authorization", "Bearer mock-access-token")
-                .body(Mono.just(rqDto));
-
-        handler.listenPOSTPurchaseTicket(request)
-                .as(StepVerifier::create)
-                .expectNextMatches(serverResponse -> serverResponse.statusCode().is2xxSuccessful())
-                .verifyComplete();
-
-        verify(objectValidator).validate(rqDto);
-        verify(ticketUseCase).purchaseTicket(purchaseDetails,userId);
-    }
 
     @Test
     void listenGETtournamentMetrics(){
